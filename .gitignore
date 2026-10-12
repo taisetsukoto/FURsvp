@@ -52,6 +52,12 @@ MANIFEST
 .dockerignore
 docker-compose.override.yml
 
-# Migrations Folder
-users/migrations/*
-events/migrations/*
+# Android
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+*.jks
+*.keystore
+*.aab
+*.apk

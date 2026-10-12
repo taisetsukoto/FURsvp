@@ -1,31 +1,48 @@
 import os
-import requests
+import re
 import subprocess
+from html import unescape
 
-def post_to_telegram_channel(channel, message, parse_mode=None):
+from django.utils.html import strip_tags
+
+RSVP_LOCK_MESSAGE = 'RSVPs are locked because this event has started.'
+
+_BLOCK_BREAK = re.compile(
+    r'</(?:p|div|h[1-6]|li|tr|blockquote|section|article)>|<br\s*/?>',
+    re.IGNORECASE,
+)
+
+
+def description_to_plain(value):
+    """Turn description-editor HTML into text.
+
+    TinyMCE and the Android editor store curly quotes and apostrophes as
+    entities (`&rsquo;`, `&#8217;`). Tag stripping alone leaves those visible.
     """
-    Post a message to a Telegram channel using the Telegram Bot API.
-    Args:
-        channel (str): The Telegram channel name (without @) or chat ID.
-        message (str): The message to send.
-        parse_mode (str, optional): Telegram parse mode (e.g., 'Markdown').
-    Returns:
-        response: The response object from requests.post
-    """
-    if not channel or not message:
-        return None
-    bot_token = os.environ.get('TELEGRAM_BOT_TOKEN', 'YOUR_TELEGRAM_BOT_TOKEN')
-    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-    payload = {"chat_id": channel, "text": message}
-    if parse_mode:
-        payload["parse_mode"] = parse_mode
-    try:
-        response = requests.post(url, json=payload, timeout=5)
-        response.raise_for_status()
-        return response
-    except Exception as e:
-        # Optionally log the error
-        return None
+    if not value:
+        return ''
+    text = _BLOCK_BREAK.sub('\n', value)
+    text = strip_tags(text)
+    previous = None
+    while previous != text:
+        previous = text
+        text = unescape(text)
+    text = text.replace('\xa0', ' ').replace('\u200b', '')
+    lines = [re.sub(r'[ \t]+', ' ', line).strip() for line in text.splitlines()]
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
+
+
+def rsvp_signup_block_message(event):
+    """Why a new RSVP cannot be created."""
+    if event.status != 'active':
+        return 'RSVPs are locked because this event has been cancelled.'
+    if event.has_started():
+        return RSVP_LOCK_MESSAGE
+    close = getattr(event, 'rsvp_close_date', None)
+    if close:
+        label = f"{close.strftime('%b')} {close.day}, {close.year}"
+        return f'RSVPs closed on {label}.'
+    return 'RSVPs are closed for this event.'
 
 def get_git_version():
     """

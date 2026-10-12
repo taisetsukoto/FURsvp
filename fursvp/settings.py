@@ -28,9 +28,41 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'D71CFE3703158C6A495D119ED73820B99ACAC6E07BA1A910BC4F66B971466AC3')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG')
+DEBUG = True if os.environ.get('DEBUG') == "True" else False
 
-ALLOWED_HOSTS = [os.environ.get('ALLOWED_HOSTS'), "fursvp.org", "127.0.0.1", "localhost"]
+def _env_list(name):
+    return [
+        item.strip()
+        for item in (os.environ.get(name) or "").split(",")
+        if item.strip()
+    ]
+
+ALLOWED_HOSTS = _env_list("ALLOWED_HOSTS") + [
+    "fursvp.org",
+    "www.fursvp.org",
+    "bronvite.com",
+    "www.bronvite.com",
+    "bronvite.tabs.gay",
+    "127.0.0.1",
+    "localhost",
+]
+
+# Full origins (scheme + host). Required for HTTPS form posts behind a proxy,
+# where the browser Origin is https://… but Django may not treat the request as secure.
+CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS") + [
+    "https://fursvp.org",
+    "https://www.fursvp.org",
+    "https://bronvite.com",
+    "https://www.bronvite.com",
+    "https://bronvite.tabs.gay",
+    "http://bronvite.com",
+    "http://www.bronvite.com",
+    "http://bronvite.tabs.gay",
+    "http://127.0.0.1:8000",
+    "http://127.0.0.1:8004",
+    "http://localhost:8000",
+    "http://localhost:8004",
+]
 
 
 # Application definition
@@ -55,12 +87,14 @@ INSTALLED_APPS = [
     'two_factor',
     'qrcode',
     'sslserver',
+    'turnstile',
 ]
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'fursvp.middleware.RemoteAddrMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -71,8 +105,11 @@ MIDDLEWARE = [
 ]
 
 CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^https://([a-zA-Z0-9-]+\.)*fursvp\.org$"
+    r"^https://([a-zA-Z0-9-]+\.)*fursvp\.org$",
+    r"^https://([a-zA-Z0-9-]+\.)*bronvite\.com$",
+    r"^https://([a-zA-Z0-9-]+\.)*tabs\.gay$",
 ]
+CORS_ALLOW_CREDENTIALS = True
 
 ROOT_URLCONF = 'fursvp.urls'
 
@@ -90,6 +127,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'users.context_processors.banner_settings',
+                'events.context_processors.discord_embed',
             ],
         },
     },
@@ -207,7 +245,9 @@ TINYMCE_DEFAULT_CONFIG = {
     'convert_urls': False,
 }
 
+LOGIN_URL = '/users/login/'
 LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
 
 # Django-Q Cluster Configuration
 Q_CLUSTER = {
@@ -239,17 +279,20 @@ Q_CLUSTER = {
     ]
 }
 
-# Telegram Authentication Settings
-TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
-TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '')
-
 # Authentication backends
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
-    'users.backends.TelegramBackend',
 ]
 
-TELEGRAM_LOGIN_ENABLED = os.environ.get('TELEGRAM_LOGIN_ENABLED', 'false').lower() == 'true'
+# Cloudflare Turnstile (omit keys to use Cloudflare's dummy test keys in dev)
+if os.environ.get('TURNSTILE_SITEKEY'):
+    TURNSTILE_SITEKEY = os.environ['TURNSTILE_SITEKEY']
+if os.environ.get('TURNSTILE_SECRET'):
+    TURNSTILE_SECRET = os.environ['TURNSTILE_SECRET']
+TURNSTILE_DEFAULT_CONFIG = {
+    'theme': 'light',
+    'size': 'flexible',
+}
 
 # Django REST Framework Configuration
 REST_FRAMEWORK = {

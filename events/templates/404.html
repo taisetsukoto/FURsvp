@@ -1,0 +1,49 @@
+{% extends 'events/base.html' %}
+{% block title %}Page not found - Bronvite{% endblock %}
+
+{% block content %}
+<section class="lost-page" aria-labelledby="lost-page-title">
+    <div class="lost-page-card">
+        <div class="lost-page-mark" aria-hidden="true">
+            <span class="lost-page-orb lost-page-orb--1"></span>
+            <span class="lost-page-orb lost-page-orb--2"></span>
+            <p class="lost-page-code">404</p>
+            <p class="lost-page-mark-label">
+                <i class="material-icons">explore_off</i>
+                Off the map
+            </p>
+        </div>
+        <div class="lost-page-copy">
+            <p class="lost-page-kicker">Page not found</p>
+            <h1 id="lost-page-title">This page isn’t on the map</h1>
+            <p class="lost-page-lead">That address doesn’t match an event, group, or page on Bronvite. It may have been renamed, or the link is out of date.</p>
+            {% if request.path %}
+            <p class="lost-page-path">
+                <i class="material-icons" aria-hidden="true">link</i>
+                <span>{{ request.path }}</span>
+            </p>
+            {% endif %}
+            <form class="lost-page-search" method="get" action="{% url 'home' %}">
+                <label class="visually-hidden" for="lost-page-search">Search events</label>
+                <i class="material-icons" aria-hidden="true">search</i>
+                <input id="lost-page-search" type="search" name="search" placeholder="Search events, cities, groups…" autocomplete="off">
+                <button type="submit">Search</button>
+            </form>
+            <div class="lost-page-actions">
+                <a href="{% url 'home' %}" class="lost-page-btn lost-page-btn--primary">
+                    <i class="material-icons">event</i>
+                    Upcoming events
+                </a>
+                <a href="{% url 'event_calendar' %}" class="lost-page-btn">
+                    <i class="material-icons">calendar_month</i>
+                    Calendar
+                </a>
+                <a href="{% url 'groups_list' %}" class="lost-page-btn">
+                    <i class="material-icons">groups</i>
+                    Groups
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

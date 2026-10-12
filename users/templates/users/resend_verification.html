@@ -1,0 +1,59 @@
+{% extends 'events/base.html' %}
+{% block extra_css %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}
+{% block title %}Resend verification email - Bronvite{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="auth-glass-card">
+                <div class="auth-page-header">
+                    <div class="auth-page-icon">
+                        <i class="material-icons">mark_email_unread</i>
+                    </div>
+                    <h1 class="auth-page-title">Resend verification</h1>
+                    <p class="auth-page-subtitle">We'll email a new link to activate your account</p>
+                </div>
+
+                {% if sent %}
+                <p class="auth-page-subtitle">If that account exists and still needs verification, a new email is on the way. Check spam too.</p>
+                <a href="{% url 'login' %}" class="profile-btn-primary text-decoration-none">
+                    <i class="material-icons">login</i> Back to sign in
+                </a>
+                {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="auth-error-box">
+                        {% for error in form.identifier.errors %}{{ error }}{% endfor %}
+                        {% for error in form.turnstile.errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="auth-field">
+                        <label for="id_identifier" class="auth-form-label">Username or email</label>
+                        <div class="input-group auth-input-group">
+                            <span class="input-group-text"><i class="material-icons">email</i></span>
+                            {{ form.identifier }}
+                        </div>
+                    </div>
+
+                    <div class="auth-field auth-field--turnstile">
+                        <div class="turnstile-wrap">{{ form.turnstile }}</div>
+                    </div>
+
+                    <button type="submit" class="profile-btn-primary">
+                        <i class="material-icons">mail</i> Send verification email
+                    </button>
+                </form>
+                {% endif %}
+
+                <div class="auth-footer-links">
+                    <a href="{% url 'login' %}" class="auth-footer-link">Back to sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

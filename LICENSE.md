@@ -1,6 +1,9 @@
 MIT License
 
-Copyright (c) 2025 Tabitha Hanegan (furtabs)
+Bronvite includes code forked from FURsvp (https://github.com/furconnect/fursvp),
+which is distributed under the MIT License.
+
+Copyright (c) 2025-2026 Tabitha Hanegan (furtabs)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

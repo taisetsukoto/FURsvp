@@ -1,22 +1,22 @@
 {% extends 'events/base.html' %}
 {% block content %}
 <div class="container py-4">
-    <h1 class="mb-4 fw-bold text-primary">FURsvp Blog</h1>
+    <h1 class="mb-4 fw-bold text-primary">Bronvite Blog</h1>
     <!-- Official Announcements Panel (Blue) -->
     <div class="mb-4" style="border-radius: 1.25rem; overflow: hidden; box-shadow: 0 2px 8px rgba(59,130,246,0.07);">
-        <div style="background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 100%); color: #fff; padding: 1rem 1.5rem; display: flex; align-items: center;">
+        <div style="background: #2563eb; color: #fff; padding: 1rem 1.5rem; display: flex; align-items: center;">
             <i class="material-icons me-2" style="font-size: 2rem;">info</i>
             <span class="fw-bold" style="font-size: 1.25rem;">Official Announcements</span>
         </div>
         <div style="background: #f8fafc; padding: 1.5rem 1.5rem 1.2rem 1.5rem; font-size: 1.08rem;">
-            {{ official_announcement|default:"This is the official FURsvp blog for site-wide news, updates, and important announcements. Check back here for the latest from the FURsvp Team!" }}
+            {{ official_announcement|default:"This is the official Bronvite blog for site-wide news, updates, and important announcements. Check back here for the latest from the Bronvite Team!" }}
         </div>
     </div>
-    <!-- Latest from FURsvp Widget (Bluesky Feed, Orange Gradient) -->
+    <!-- Latest from Bronvite Widget (Bluesky Feed, Orange Gradient) -->
     <div class="mb-4" style="border-radius: 1.25rem; overflow: hidden; box-shadow: 0 2px 8px rgba(255,128,0,0.07);">
         <div style="background: linear-gradient(90deg, #ff6a00 0%, #ffb347 100%); color: #fff; padding: 1rem 1.5rem; display: flex; align-items: center;">
             <i class="material-icons me-2" style="font-size: 2rem;">announcement</i>
-            <span class="fw-bold" style="font-size: 1.25rem;">Latest from FURsvp</span>
+            <span class="fw-bold" style="font-size: 1.25rem;">Latest from Bronvite</span>
         </div>
         <div class="p-4" style="background: #f8fafc;">
             {% if bluesky_feed %}
@@ -74,7 +74,7 @@
                     <div class="card-body">
                         <div class="fw-bold mb-2" style="color: #ff6a00; font-size: 1.1rem;">No posts found</div>
                         <div style="font-size: 1.08rem; color: #444;">
-                            There are no recent FURsvp blog posts to display.
+                            There are no recent Bronvite blog posts to display.
                         </div>
                     </div>
                 </div>
@@ -86,7 +86,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content rounded-4 shadow-lg">
                 <div class="modal-header" style="border-bottom: 1px solid #e0e0e0; background: linear-gradient(90deg, #ff6a00 0%, #ffb347 100%); color: #fff;">
-                    <h5 class="modal-title" id="blogModalLabel">FURsvp Blog Post</h5>
+                    <h5 class="modal-title" id="blogModalLabel">Bronvite Blog Post</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="blogModalBody" style="background: #fff; color: #222;"></div>
